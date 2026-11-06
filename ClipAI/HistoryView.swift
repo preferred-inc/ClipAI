@@ -10,10 +10,16 @@ struct HistoryView: View {
         HistoryStore.filter(store.items, query: query)
     }
 
+    /// 検索で一覧から外れた（または保存期間で消えた）履歴は詳細欄にも出さない。
+    private var visibleSelection: HistoryItem? {
+        guard let selected else { return nil }
+        return filteredItems.first { $0.id == selected.id }
+    }
+
     var body: some View {
         NavigationSplitView {
             List(filteredItems, selection: Binding(
-                get: { selected?.id },
+                get: { visibleSelection?.id },
                 set: { id in selected = store.items.first { $0.id == id } }
             )) { item in
                 VStack(alignment: .leading, spacing: 4) {
@@ -49,7 +55,7 @@ struct HistoryView: View {
                 }
             }
         } detail: {
-            if let item = selected {
+            if let item = visibleSelection {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         // Prompt
@@ -93,6 +99,8 @@ struct HistoryView: View {
             }
         }
         .frame(minWidth: 600, minHeight: 400)
+        // 起動したまま保存期限を過ぎた履歴を、履歴画面を開いた時点で消す
+        .onAppear { store.applyRetention() }
     }
 
     private enum ExportFormat {
