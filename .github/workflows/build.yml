@@ -7,6 +7,10 @@ on:
   pull_request:
     branches: [main]
 
+# GITHUB_TOKEN は読み取りだけにする（PR のブランチのコードに書き込み権限を渡さない）
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-14
