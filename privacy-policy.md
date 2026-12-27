@@ -8,7 +8,7 @@ ClipAI is a macOS utility that sends clipboard content to the Anthropic Claude A
 
 ## Data Collection
 
-**ClipAI does not collect, store, or transmit any personal data to its developers.**
+**ClipAI does not send any data to its developers.** Your question and answer history is saved only on your Mac (see [Data Storage](#data-storage)).
 
 ### What ClipAI accesses
 
@@ -17,7 +17,9 @@ ClipAI is a macOS utility that sends clipboard content to the Anthropic Claude A
 
 ### What is sent externally
 
-- When you trigger ClipAI, the current clipboard text is sent to **Anthropic's API** (`api.anthropic.com`) to generate a response.
+- When you trigger ClipAI, the current clipboard text is placed in the input field. Nothing is sent at this point.
+- When you press Enter, the text in the input field is sent to **Anthropic's API** (`api.anthropic.com`) to generate a response, together with your API key and, if you turned it on, your system prompt.
+- Saved history is never sent anywhere.
 - This communication is governed by [Anthropic's Privacy Policy](https://www.anthropic.com/privacy) and [Terms of Service](https://www.anthropic.com/terms).
 - Anthropic's API does not use your inputs for model training by default.
 
@@ -31,10 +33,24 @@ ClipAI is a macOS utility that sends clipboard content to the Anthropic Claude A
 
 ## Data Storage
 
-All data stays on your Mac:
-- API key: stored in local app preferences
-- No conversation history is saved
-- No logs are written to disk
+ClipAI saves the following on your Mac:
+
+| Data | Location | Kept until |
+|---|---|---|
+| History: the text you sent, the answer, and the date and time | `~/Library/Application Support/ClipAI/history.json` (not encrypted) | You delete it, or it passes the retention period you chose. The default is no time limit. Only the latest 100 entries are kept. |
+| API key, model, system prompt, and retention period | Local app preferences (UserDefaults, not encrypted) | You change or delete them |
+
+- If you copied something confidential and sent it, that text is also in the history.
+- These files may be included in your own backups, such as Time Machine.
+- No log files are written.
+- Version 1.0.0 does not save history.
+
+### How to delete your history
+
+- **Delete everything**: menu bar icon → **History** → trash icon. All entries are deleted immediately, without confirmation.
+- **Delete automatically**: menu bar icon → **Settings…** → **History**, then choose 7, 30, or 90 days. Expired entries are deleted when you start ClipAI, open the History window, receive a new answer, or change this setting.
+- **When you uninstall**: deleting the app does not delete the history. Delete the `~/Library/Application Support/ClipAI` folder as well.
+- Files you exported from the History window, and backups, are not deleted by these steps.
 
 ## Third-Party Services
 

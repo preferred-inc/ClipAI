@@ -637,7 +637,7 @@
             </div>
             <div>
               <h4>ローカル保存</h4>
-              <p>APIキーはMacのローカルにのみ保存。会話履歴やログの記録も行いません。</p>
+              <p>APIキーと質問・回答の履歴は、お使いのMacの中にだけ保存。履歴はいつでも消せて、保存期間も選べます。</p>
             </div>
           </div>
           <div class="privacy-item">
@@ -699,7 +699,7 @@
       <p>ClipAIは、クリップボードの内容をAnthropic Claude APIに送信してAIによる分析を行うmacOSユーティリティです。あなたのプライバシーを大切にしており、このポリシーではデータの取り扱いについて説明します。</p>
 
       <h3>データ収集について</h3>
-      <p><strong>ClipAIは、個人データの収集、保存、開発者への送信を一切行いません。</strong></p>
+      <p><strong>ClipAIは、開発者にデータを一切送信しません。</strong>質問と回答の履歴は、お使いのMacの中にだけ保存します（「データの保存」をご覧ください）。</p>
 
       <h3>ClipAIがアクセスするもの</h3>
       <ul>
@@ -709,7 +709,9 @@
 
       <h3>外部に送信されるもの</h3>
       <ul>
-        <li>ClipAIを起動すると、現在のクリップボードテキストが<strong>Anthropic API</strong>（<code>api.anthropic.com</code>）に送信されます。</li>
+        <li>ClipAIを呼び出すと、現在のクリップボードのテキストが入力欄に入ります。この時点では何も送信しません。</li>
+        <li>Enterを押すと、入力欄のテキストが<strong>Anthropic API</strong>（<code>api.anthropic.com</code>）に送信されます。APIキーと、設定でオンにした場合はシステムプロンプトも一緒に送ります。</li>
+        <li>保存した履歴を外部に送ることはありません。</li>
         <li>この通信は<a href="https://www.anthropic.com/privacy">Anthropicのプライバシーポリシー</a>および<a href="https://www.anthropic.com/terms">利用規約</a>に準拠します。</li>
         <li>Anthropic APIはデフォルトで入力内容をモデルトレーニングに使用しません。</li>
       </ul>
@@ -724,7 +726,20 @@
       </ul>
 
       <h3>データの保存</h3>
-      <p>すべてのデータはMac上にのみ保存されます。APIキーはローカルのアプリ設定に保存されます。会話履歴やログは保存されません。</p>
+      <p>ClipAIは、次のデータをお使いのMacに保存します。</p>
+      <ul>
+        <li><strong>履歴（送ったテキスト・回答・日時）</strong>: <code>~/Library/Application Support/ClipAI/history.json</code> に、暗号化せずに保存します。消すか、選んだ保存期間を過ぎるまで残ります。初期設定は無期限で、残るのは新しい順に100件までです。</li>
+        <li><strong>APIキー・モデル・システムプロンプト・保存期間の設定</strong>: ローカルのアプリ設定（UserDefaults）に、暗号化せずに保存します。</li>
+      </ul>
+      <p>機密の文章をコピーして送った場合は、その文章も履歴に残ります。Time Machineなど、ご自身のバックアップに含まれることもあります。ログのファイルは作りません。バージョン1.0.0は履歴を保存しません。</p>
+
+      <h3>履歴の消し方</h3>
+      <ul>
+        <li><strong>すべて消す</strong>: メニューバーのアイコン →「History」→ ゴミ箱のアイコン。確認なしで、すぐにすべて消えます。</li>
+        <li><strong>自動で消す</strong>: メニューバーのアイコン →「Settings…」→「History」で、7日・30日・90日から選びます。期限を過ぎた履歴は、アプリの起動時、履歴の画面を開いたとき、新しい回答を受け取ったとき、この設定を変えたときに消えます。</li>
+        <li><strong>アプリを削除するとき</strong>: アプリを消しても履歴は残ります。<code>~/Library/Application Support/ClipAI</code> フォルダも削除してください。</li>
+        <li>書き出したファイルとバックアップは、この操作では消えません。</li>
+      </ul>
 
       <h3>第三者サービス</h3>
       <p>ClipAIが通信するのは <strong>Anthropic API</strong>（<code>api.anthropic.com</code>）のみです。</p>
