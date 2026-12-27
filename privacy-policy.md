@@ -12,7 +12,7 @@ ClipAI is a macOS utility that sends clipboard content to the Anthropic Claude A
 
 ### What ClipAI accesses
 
-- **Clipboard content**: Only when you explicitly trigger the app via the keyboard shortcut (⌘⌥I). ClipAI never reads your clipboard in the background.
+- **Clipboard content**: Only when you explicitly trigger the app via the keyboard shortcut (⌘⌥.). ClipAI never reads your clipboard in the background.
 - **API key**: Your Anthropic API key is stored locally on your Mac using UserDefaults and is never shared with anyone other than Anthropic's API servers.
 
 ### What is sent externally
