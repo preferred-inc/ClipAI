@@ -12,25 +12,24 @@ Spotlight のように一瞬で現れて、一瞬で消える。それだけ。
 
 1. [Releases](https://github.com/preferred-inc/ClipAI/releases) から `.dmg` をダウンロード
 2. `ClipAI.app` を Applications にドラッグ
-3. 起動 → メニューバーの ✦ から Settings → API Keyを設定
+3. 起動 → メニューバーの ✦ から Settings → 送信先とモデルを選び、その送信先の API Key を設定
 
-> 配布中の v1.0.0 のショートカットは **⌘⌥I** です。この README は開発中の版（⌘⌥.）に合わせて書いています。履歴とシステムプロンプトも v1.0.0 にはありません。
+> 配布中の v1.0.0 のショートカットは **⌘⌥I** です。この README は開発中の版（⌘⌥.）に合わせて書いています。送信先の切り替え・履歴・システムプロンプトも v1.0.0 にはありません。
 
 ## Usage
 
 1. テキストをコピー
 2. **⌘⌥.**
-3. 回答がストリーミング表示される
+3. 入力欄と送信先を確認して Enter。回答がストリーミング表示される
 
-プロンプト欄に質問を入力すれば、クリップボードの内容をコンテキストとして使える。
-空欄のままなら要約・説明を自動で返す。
+コピーした内容は送信前に編集できます。パネルを開いた後で送信先を変更した場合は、いったん閉じて開き直してください。
 
 **Esc** で閉じる。パネル外をクリックしても閉じる。
 
 ## Features
 
 - Spotlight風フローティングパネル
-- Claude API ストリーミング応答
+- Anthropic（既定）・OpenAI・Google Gemini のストリーミング応答
 - メニューバー常駐（Dockに出ない）
 - ネイティブ Swift/SwiftUI（軽量・高速）
 - バックグラウンドでのクリップボード監視なし
@@ -40,7 +39,9 @@ Spotlight のように一瞬で現れて、一瞬で消える。それだけ。
 ## Requirements
 
 - macOS 13.0+
-- [Anthropic API Key](https://console.anthropic.com/settings/keys)
+- 選択した送信先の API キー（利用料は各サービスの契約に従います）
+
+既存の [Anthropic API Key](https://console.anthropic.com/settings/keys) とモデル設定はそのまま使えます。OpenAI と Google Gemini に直接送る場合は、それぞれのキーを設定してください。両方のモデルを 1 つのキーで使いたい場合は、送信先に Deftrouter を選び、専用キーで GPT と Gemini を切り替えることもできます。
 
 ## Build
 
@@ -68,10 +69,11 @@ xcodebuild -project ClipAI.xcodeproj -scheme ClipAITests -destination 'platform=
 ## Privacy
 
 - クリップボードは **⌘⌥. を押したときだけ** 読み取る
-- データはAnthropicのAPIにのみ送信される
+- 送信時に入力欄の内容と有効なシステムプロンプト、送信先専用のキーを、設定画面に表示されるホストに送信します。ゲートウェイを選ぶと、そのサービスを経由してモデルが処理します。エラー時に別の送信先へ自動転送しません。
+- キーとモデルは送信先ごとに Mac の設定（UserDefaults）に保存されます。キーチェーンではありません。
 - アナリティクス・テレメトリなし
 
-詳細: [Privacy Policy](privacy-policy.md)
+配布版 v1.0.0 の [Privacy Policy](privacy-policy.md) は開発中の変更を含みません。
 
 ## License
 
