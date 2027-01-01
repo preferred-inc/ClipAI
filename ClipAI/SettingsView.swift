@@ -1,45 +1,24 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @AppStorage("claude_api_key") private var apiKey: String = ""
-    @AppStorage("claude_model") private var model: String = "claude-sonnet-4-20250514"
+    @AppStorage(ChatProvider.selectionKey) private var provider = ChatProvider.anthropic
     @AppStorage(SystemPromptSettings.enabledKey) private var systemPromptEnabled = false
     @AppStorage(SystemPromptSettings.textKey) private var systemPrompt = ""
     @AppStorage(HistorySettings.retentionDaysKey) private var retentionDays = 0
-    @State private var showKey = false
-
-    private let models: [(id: String, label: String)] = [
-        ("claude-sonnet-4-20250514", "Sonnet 4 — fast & balanced"),
-        ("claude-opus-4-20250514", "Opus 4 — most capable"),
-        ("claude-haiku-4-5-20251001", "Haiku 4.5 — fastest"),
-    ]
 
     var body: some View {
         Form {
             Section {
-                HStack {
-                    TextField("sk-ant-...", text: $apiKey)
-                        .textFieldStyle(.roundedBorder)
-                        .font(.system(.body, design: .monospaced))
-                        .disableAutocorrection(true)
-                        .textContentType(.none)
-                }
-            } header: {
-                Text("Anthropic API Key")
-            } footer: {
-                Link("console.anthropic.com でキーを取得",
-                     destination: URL(string: "https://console.anthropic.com/settings/keys")!)
-                    .font(.caption)
-            }
-
-            Section("Model") {
-                Picker("Model", selection: $model) {
-                    ForEach(models, id: \.id) { m in
-                        Text(m.label).tag(m.id)
+                Picker("送信先", selection: $provider) {
+                    ForEach(ChatProvider.allCases, id: \.self) { option in
+                        Text(option.rawValue).tag(option)
                     }
                 }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
+                ProviderSettings(provider: provider)
+                    .id(provider)
+            } footer: {
+                Text("送信時に入力内容と有効なシステムプロンプトを \(provider.endpoint.host ?? "") に送ります。")
+                    .font(.caption)
             }
 
             Section {
@@ -95,6 +74,42 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 440, height: 560)
+    }
+}
+
+private struct ProviderSettings: View {
+    let provider: ChatProvider
+    @AppStorage private var apiKey: String
+    @AppStorage private var model: String
+
+    init(provider: ChatProvider) {
+        self.provider = provider
+        _apiKey = AppStorage(wrappedValue: "", provider.keySetting)
+        _model = AppStorage(wrappedValue: provider.models[0], provider.modelSetting)
+    }
+
+    private func modelLabel(_ id: String) -> String {
+        switch id {
+        case ClaudeRequest.defaultModel: return "Sonnet 4 — fast & balanced"
+        case "claude-opus-4-20250514": return "Opus 4 — most capable"
+        case "claude-haiku-4-5-20251001": return "Haiku 4.5 — fastest"
+        default: return id
+        }
+    }
+
+    var body: some View {
+        SecureField("\(provider.rawValue) API Key", text: $apiKey)
+            .textFieldStyle(.roundedBorder)
+        Picker("Model", selection: $model) {
+            ForEach(provider.models, id: \.self) { id in
+                Text(modelLabel(id)).tag(id)
+            }
+        }
+        if provider == .anthropic {
+            Link("console.anthropic.com でキーを取得",
+                 destination: URL(string: "https://console.anthropic.com/settings/keys")!)
+                .font(.caption)
+        }
     }
 }
 

@@ -1,5 +1,15 @@
 import Foundation
 
+// 別の送信先にはキーや入力を転送しない。
+private final class NoRedirect: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
 @MainActor
 class ClaudeService: ObservableObject {
     @Published var response: String = ""
@@ -13,89 +23,40 @@ class ClaudeService: ObservableObject {
         isLoading = false
     }
 
-    func send(prompt: String, apiKey: String) {
+    func send(prompt: String, provider: ChatProvider) {
         currentTask?.cancel()
         response = ""
         errorMessage = nil
+        let request: URLRequest
+        do {
+            request = try provider.request(prompt: prompt)
+        } catch {
+            errorMessage = error.localizedDescription
+            return
+        }
         isLoading = true
-
         currentTask = Task {
             do {
-                try await streamRequest(prompt: prompt, apiKey: apiKey)
-            } catch is CancellationError {
-                // Cancelled, ignore
+                try Task.checkCancellation()
+                let (bytes, result) = try await URLSession.shared.bytes(for: request, delegate: NoRedirect())
+                guard let http = result as? HTTPURLResponse else { throw ChatError.invalidResponse }
+                guard http.statusCode == 200 else { throw ChatError.http(http.statusCode) }
+                var finished = false
+                for try await line in bytes.lines {
+                    try Task.checkCancellation()
+                    switch try provider.event(line) {
+                    case .text(let text): response += text
+                    case .done: finished = true
+                    case nil: continue
+                    }
+                    if finished { break }
+                }
+                guard finished, !response.isEmpty else { throw ChatError.invalidResponse }
             } catch {
-                self.errorMessage = error.localizedDescription
+                guard !Task.isCancelled else { return }
+                errorMessage = error.localizedDescription
             }
-            self.isLoading = false
-        }
-    }
-
-    private func streamRequest(prompt: String, apiKey: String) async throws {
-        let model = UserDefaults.standard.string(forKey: "claude_model") ?? ClaudeRequest.defaultModel
-
-        let url = URL(string: "https://api.anthropic.com/v1/messages")!
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
-        request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
-
-        let body = ClaudeRequest.body(
-            prompt: prompt,
-            model: model,
-            systemPrompt: ClaudeRequest.systemPrompt()
-        )
-
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        let (bytes, urlResponse) = try await URLSession.shared.bytes(for: request)
-
-        guard let httpResponse = urlResponse as? HTTPURLResponse else {
-            throw ClaudeError.invalidResponse
-        }
-
-        if httpResponse.statusCode != 200 {
-            // Read error body
-            var errorBody = ""
-            for try await line in bytes.lines {
-                errorBody += line
-            }
-            throw ClaudeError.apiError(httpResponse.statusCode, errorBody)
-        }
-
-        // Parse SSE stream
-        for try await line in bytes.lines {
-            try Task.checkCancellation()
-
-            guard line.hasPrefix("data: ") else { continue }
-            let jsonString = String(line.dropFirst(6))
-
-            guard jsonString != "[DONE]",
-                  let data = jsonString.data(using: .utf8),
-                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let type = json["type"] as? String
-            else { continue }
-
-            if type == "content_block_delta",
-               let delta = json["delta"] as? [String: Any],
-               let text = delta["text"] as? String {
-                self.response += text
-            }
-        }
-    }
-}
-
-enum ClaudeError: LocalizedError {
-    case invalidResponse
-    case apiError(Int, String)
-
-    var errorDescription: String? {
-        switch self {
-        case .invalidResponse:
-            return "Invalid response from API"
-        case .apiError(let code, let body):
-            return "API Error \(code): \(body)"
+            if !Task.isCancelled { isLoading = false }
         }
     }
 }

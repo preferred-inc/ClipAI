@@ -5,6 +5,9 @@ struct ContentView: View {
     let onClose: () -> Void
 
     @StateObject private var claude = ClaudeService()
+    @State private var provider = ChatProvider(
+        rawValue: UserDefaults.standard.string(forKey: ChatProvider.selectionKey) ?? ""
+    ) ?? .anthropic
     @State private var prompt: String
     @State private var appeared = false
     @State private var savedToHistory = false
@@ -74,7 +77,11 @@ struct ContentView: View {
                 .focused($isFocused)
                 .onSubmit { send() }
 
-            Spacer(minLength: 0)
+            Text(provider.rawValue)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize()
+                .help(provider.endpoint.host ?? "")
 
             Button(action: send) {
                 Image(systemName: claude.isLoading ? "stop.circle.fill" : "arrow.up.circle.fill")
@@ -167,14 +174,8 @@ struct ContentView: View {
             return
         }
 
-        let apiKey = UserDefaults.standard.string(forKey: "claude_api_key") ?? ""
-        guard !apiKey.isEmpty else {
-            claude.errorMessage = "API Key未設定 → メニューバー ✦ → Settings"
-            return
-        }
-
         guard !prompt.isEmpty else { return }
-        claude.send(prompt: prompt, apiKey: apiKey)
+        claude.send(prompt: prompt, provider: provider)
     }
 
     private func copyResponse() {
